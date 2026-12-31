@@ -44,7 +44,8 @@ jobs:
           make -j$(nproc) || make -j1 V=s
           cd bin/targets/x86/64
           out="$GITHUB_WORKSPACE/result"
-          cp *.manifest sha256sums *combined*.img.gz "$out/"
+          cp *.manifest *-ext4-combined-efi.img.gz *-squashfs-combined-efi.img.gz "$out/"
+          sha256sum *-ext4-combined-efi.img.gz *-squashfs-combined-efi.img.gz > "$out/sha256sums"
           awk '{print $1}' *.manifest > "$out/packages.txt"
           sed -En 's/^CONFIG_PACKAGE_(luci-app-[A-Za-z0-9+-]+|firewall4|dnsmasq-full|open-vm-tools|dockerd|docker|kmod-mt_wifi)=y$/\1/p' "$GITHUB_WORKSPACE/configs/x86.config" | while read -r pkg; do grep -Fxq "$pkg" "$out/packages.txt" || { echo "::error::Missing $pkg"; exit 1; }; done
       - uses: actions/upload-artifact@v4
